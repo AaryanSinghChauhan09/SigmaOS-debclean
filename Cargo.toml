@@ -1,0 +1,35 @@
+[package]
+name = "sigmaos-debclean"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.75"
+authors = ["SigmaOS Contributors"]
+description = "debclean-compatible Debian build-artifact cleaner: artifact classifier, removal planner, safe apply"
+repository = "https://github.com/AaryanSinghChauhan09/SigmaOS-debclean"
+license = "GPL-3.0-or-later"
+keywords = ["sigmaos", "os", "debian", "debclean", "devscripts", "clean"]
+categories = ["os"]
+publish = false
+
+[lib]
+name = "sigmaos_debclean"
+path = "src/lib.rs"
+crate-type = ["rlib"]
+
+[[bin]]
+name = "debclean"
+path = "src/main.rs"
+
+[dependencies]
+
+[dev-dependencies]
+pretty_assertions = "1.4"
+tempfile = "3"
+
+[features]
+default = []
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
