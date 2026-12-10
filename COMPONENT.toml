@@ -18,5 +18,5 @@ depends_on = []
 
 [maturity]
 status = "stable"
-test_evidence = "cargo test: 7 unit tests green; clippy -D warnings clean; fmt clean"
-next_milestone = "xclean parity review; quilt .pc push-state awareness; --dry-run JSON output"
+test_evidence = "cargo test: 9 unit tests + 4 AAA CLI integration tests green (xclean .orig/.rej/top-level .pc, quilt applied-patches safety guard, --dry-run --json); clippy -D warnings clean; fmt clean"
+next_milestone = "Integrate with SigmaOS-dpkg-buildpackage clean hook"

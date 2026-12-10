@@ -38,8 +38,10 @@ pub enum ArtifactKind {
     /// `debian/patches/.pc/` applied-patch state (xclean territory but
     /// commonly cleaned).
     PcDir,
-    /// `debian/.pc/` applied-patch state.
+    /// `debian/.pc/` or top-level `.pc/` applied-patch state.
     DotPcDir,
+    /// `*.orig` / `*.rej` patch backup/reject files (xclean).
+    OrigRej,
 }
 
 impl ArtifactKind {
@@ -57,6 +59,7 @@ impl ArtifactKind {
             Self::Dsc => "source descriptor",
             Self::DiffGz => "debian diff",
             Self::PcDir | Self::DotPcDir => "applied-patch state",
+            Self::OrigRej => "patch orig/rej artifact",
         }
     }
 }
@@ -84,11 +87,11 @@ pub fn classify(rel: &Path) -> Option<ArtifactKind> {
     if s == "debian/tmp" {
         return Some(ArtifactKind::DebhelperTmp);
     }
-    if s == "debian/patches/.pc" || s == "debian/.pc" {
-        return Some(if s == "debian/.pc" {
-            ArtifactKind::DotPcDir
-        } else {
+    if s == "debian/patches/.pc" || s == "debian/.pc" || s == ".pc" {
+        return Some(if s == "debian/patches/.pc" {
             ArtifactKind::PcDir
+        } else {
+            ArtifactKind::DotPcDir
         });
     }
     if s == "debian/debhelper-build-stamp" {
@@ -101,7 +104,10 @@ pub fn classify(rel: &Path) -> Option<ArtifactKind> {
         && (name.ends_with(".debhelper.log")
             || name.ends_with(".substvars")
             || name.ends_with(".debhelper")
-            || name == "debhelper.log")
+            || name.ends_with(".upload")
+            || name == "debhelper.log"
+            || name == "autoreconf.before"
+            || name == "autoreconf.after")
     {
         return Some(ArtifactKind::DebhelperLog);
     }
@@ -123,6 +129,9 @@ pub fn classify(rel: &Path) -> Option<ArtifactKind> {
     }
     if name.ends_with(".diff.gz") {
         return Some(ArtifactKind::DiffGz);
+    }
+    if name.ends_with(".orig") || name.ends_with(".rej") {
+        return Some(ArtifactKind::OrigRej);
     }
     None
 }
@@ -167,12 +176,14 @@ fn scan_into(root: &Path, dir: &Path, out: &mut Vec<Artifact>) -> std::io::Resul
 /// Options controlling what gets cleaned.
 #[derive(Debug, Clone, Default)]
 pub struct CleanOpts {
-    /// Remove `debian/patches/.pc` / `debian/.pc` state (xclean behavior).
+    /// Remove `.pc` / `debian/.pc` / `debian/patches/.pc` state (xclean behavior).
     pub include_pc: bool,
     /// Remove `*.diff.gz` files.
     pub include_diff_gz: bool,
     /// Remove `.dsc`/`.changes`/`.buildinfo` outputs.
     pub include_uploads: bool,
+    /// Remove `*.orig` / `*.rej` files (xclean behavior).
+    pub include_orig_rej: bool,
 }
 
 impl CleanOpts {
@@ -183,14 +194,16 @@ impl CleanOpts {
             include_pc: false,
             include_diff_gz: false,
             include_uploads: true,
+            include_orig_rej: false,
         }
     }
-    /// xclean-style: everything including .pc and diff.gz.
+    /// xclean-style: everything including .pc, diff.gz, and .orig/.rej.
     pub fn xclean() -> Self {
         Self {
             include_pc: true,
             include_diff_gz: true,
             include_uploads: true,
+            include_orig_rej: true,
         }
     }
 }
@@ -202,12 +215,34 @@ pub fn plan<'a>(artifacts: &'a [Artifact], opts: &CleanOpts) -> Vec<&'a Artifact
         .filter(|a| match a.kind {
             ArtifactKind::PcDir | ArtifactKind::DotPcDir => opts.include_pc,
             ArtifactKind::DiffGz => opts.include_diff_gz,
+            ArtifactKind::OrigRej => opts.include_orig_rej,
             ArtifactKind::Dsc | ArtifactKind::Changes | ArtifactKind::Buildinfo => {
                 opts.include_uploads
             }
             _ => true,
         })
         .collect()
+}
+
+/// Inspect quilt `.pc/applied-patches` state under `root`.
+pub fn applied_quilt_patches(root: &Path) -> Vec<String> {
+    let candidates = [
+        root.join(".pc/applied-patches"),
+        root.join("debian/.pc/applied-patches"),
+        root.join("debian/patches/.pc/applied-patches"),
+    ];
+    let mut patches = Vec::new();
+    for path in candidates {
+        if let Ok(text) = fs::read_to_string(path) {
+            for line in text.lines() {
+                let trimmed = line.trim();
+                if !trimmed.is_empty() && !trimmed.starts_with('#') {
+                    patches.push(trimmed.to_string());
+                }
+            }
+        }
+    }
+    patches
 }
 
 /// Remove planned artifacts. Every path is re-verified to live under
@@ -241,6 +276,58 @@ pub fn render_plan(artifacts: &[&Artifact]) -> String {
         s.push_str(&format!("{}\t{}\n", a.kind.label(), a.rel_path.display()));
     }
     s
+}
+
+fn json_escape(s: &str) -> String {
+    let mut out = String::with_capacity(s.len() + 2);
+    out.push('"');
+    for ch in s.chars() {
+        match ch {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            '\t' => out.push_str("\\t"),
+            c if (c as u32) < 0x20 => out.push_str(&format!("\\u{:04x}", c as u32)),
+            c => out.push(c),
+        }
+    }
+    out.push('"');
+    out
+}
+
+/// Render a machine-readable JSON removal plan.
+pub fn render_plan_json(
+    root: &Path,
+    artifacts: &[&Artifact],
+    applied_patches: &[String],
+    dry_run: bool,
+) -> String {
+    let patches_json = applied_patches
+        .iter()
+        .map(|p| json_escape(p))
+        .collect::<Vec<_>>()
+        .join(", ");
+    let items_json = artifacts
+        .iter()
+        .map(|a| {
+            format!(
+                "{{\"path\":{},\"label\":{},\"is_dir\":{}}}",
+                json_escape(&a.rel_path.to_string_lossy()),
+                json_escape(a.kind.label()),
+                a.is_dir
+            )
+        })
+        .collect::<Vec<_>>()
+        .join(",");
+    format!(
+        "{{\"root\":{},\"dry_run\":{},\"applied_patches\":[{}],\"count\":{},\"artifacts\":[{}]}}\n",
+        json_escape(&root.to_string_lossy()),
+        dry_run,
+        patches_json,
+        artifacts.len(),
+        items_json
+    )
 }
 
 #[cfg(test)]
@@ -380,5 +467,43 @@ mod tests {
         let removed = apply(d.path(), &[&a]).unwrap();
         assert!(removed.is_empty());
         assert!(outside.path().join("evil.deb").exists());
+    }
+
+    #[test]
+    fn xclean_detects_top_level_pc_and_orig_rej_aaa() {
+        // Arrange
+        let d = tempfile::tempdir().unwrap();
+        fs::create_dir_all(d.path().join(".pc")).unwrap();
+        fs::write(d.path().join(".pc/applied-patches"), b"01-fix.patch\n").unwrap();
+        fs::write(d.path().join("foo.c.orig"), b"orig").unwrap();
+        fs::write(d.path().join("foo.c.rej"), b"rej").unwrap();
+
+        // Act
+        let arts = scan(d.path()).unwrap();
+        let default_plan = plan(&arts, &CleanOpts::debclean());
+        let xclean_plan = plan(&arts, &CleanOpts::xclean());
+        let applied = applied_quilt_patches(d.path());
+
+        // Assert
+        assert!(default_plan.is_empty());
+        assert_eq!(xclean_plan.len(), 3);
+        assert_eq!(applied, vec!["01-fix.patch"]);
+    }
+
+    #[test]
+    fn render_plan_json_escapes_and_includes_applied_patches_aaa() {
+        // Arrange
+        let d = fixture();
+        let arts = scan(d.path()).unwrap();
+        let planned = plan(&arts, &CleanOpts::debclean());
+        let patches = vec!["01-fix.patch".to_string()];
+
+        // Act
+        let json = render_plan_json(d.path(), &planned, &patches, true);
+
+        // Assert
+        assert!(json.contains("\"dry_run\":true"));
+        assert!(json.contains("\"applied_patches\":[\"01-fix.patch\"]"));
+        assert!(json.contains("\"artifacts\":["));
     }
 }
