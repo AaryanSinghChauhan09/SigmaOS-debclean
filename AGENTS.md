@@ -24,3 +24,7 @@ cargo fmt --check
 - `CleanOpts::debclean()` vs `xclean()` control .pc/diff.gz/uploads.
 - `apply` canonicalizes root+path and refuses escapes; dirs removed
   recursively. Dry-run is the CLI default.
+
+## Repository Skill
+
+- Read `.agents/skills/sigmaos-debclean-maintenance/SKILL.md` before changing code, tests, manifests, or documentation.
