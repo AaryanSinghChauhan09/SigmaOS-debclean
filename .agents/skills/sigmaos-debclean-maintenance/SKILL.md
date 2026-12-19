@@ -14,7 +14,7 @@ Use this skill whenever modifying `SigmaOS-debclean` code, manifests, tests, or 
 - **Rust Safety Guard (`#![forbid(unsafe_code)]`):** Yes
 - **Provides:** `debclean`, `sigmaos-debclean`
 - **Depends On:** None declared
-- **Test Evidence:** cargo test: 9 unit tests + 4 AAA CLI integration tests green (xclean .orig/.rej/top-level .pc, quilt applied-patches safety guard, --dry-run --json); clippy -D warnings clean; fmt clean
+- **Test Evidence:** cargo test: 9 unit tests + 4 AAA CLI integration tests green (xclean .orig/.rej/top-level .pc, quilt applied-patches safety guard, --dry-run --json); clippy -D warnings clean; fmt clean; `tests/build-deb.sh` green — installs as `/usr/bin/sigmaos-debclean` (never `/usr/bin/debclean`, devscripts collision)
 - **Next Milestone:** Integrate with SigmaOS-dpkg-buildpackage clean hook
 
 ## 2. Source of Truth
