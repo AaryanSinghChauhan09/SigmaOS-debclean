@@ -1,6 +1,6 @@
 ---
 name: sigmaos-debclean-maintenance
-description: Maintain SigmaOS-debclean (packaging): debclean-compatible build-artifact cleaner: classifier (debhelper stamps/logs/substvars/files/.deb/.changes/.dsc/.buildinfo/.pc/diff.gz), dry-run plan, root-confined apply
+description: "Maintain SigmaOS-debclean (packaging): debclean-compatible build-artifact cleaner: classifier (debhelper stamps/logs/substvars/files/.deb/.changes/.dsc/.buildinfo/.pc/diff.gz), dry-run plan, root-confined apply"
 ---
 
 # SigmaOS-debclean Maintenance & Parity Skill
