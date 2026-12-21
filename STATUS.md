@@ -63,3 +63,16 @@ SigmaOS ships two base tracks (Arch pacman / Debian trixie apt). Debian-track ob
       image, add it via `iso/debian-live` package lists or `includes.chroot`
       and verify through the `debian-installer-e2e` / `debian-live-build`
       gates rather than the Arch ISO path.
+
+<!-- sigmaos-whats-next:begin -->
+
+## What's next
+
+- **Declared maturity:** `stable`
+- **Next milestone:** Integrate with SigmaOS-dpkg-buildpackage clean hook
+- **Test evidence:** cargo test: 9 unit tests + 4 AAA CLI integration tests green (xclean .orig/.rej/top-level .pc, quilt applied-patches safety guard, --dry-run --json); clippy -D warnings clean; fmt clean; tests/build-deb.sh: dpkg-deb pack + --help
+- Declared next milestone: Integrate with SigmaOS-dpkg-buildpackage clean hook
+- Regression-watch: keep parity audits green, respond to fleet issues, and document behavior changes in `wiki/`.
+- Agent entry points: `AGENTS.md` (rules), `STATUS.md` (current state + fleet connections), `COMPONENT.toml` (contract), `wiki/` (full docs).
+
+<!-- sigmaos-whats-next:end -->
