@@ -6,7 +6,7 @@ debclean-compatible build-artifact cleaner: classifier (debhelper stamps/logs/su
 
 SigmaOS-debclean is a SigmaOS component. **Kind:** library · **Category:** packaging
 
-**Provides:** `debclean` `sigmaos-debclean`
+**Provides:** `debclean`, `sigmaos-debclean`
 
 **Depends on:** (none)
 
