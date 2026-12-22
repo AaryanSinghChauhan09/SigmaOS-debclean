@@ -15,7 +15,7 @@
 
 ## Contract
 
-- Provides:  debclean  sigmaos-debclean
+- Provides:  `debclean`, `sigmaos-debclean`
 - Depends on:  
 - Interconnect hook: `tools-sigmaos.sh`
 
