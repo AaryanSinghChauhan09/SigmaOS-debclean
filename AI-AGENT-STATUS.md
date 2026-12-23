@@ -9,10 +9,10 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 - **Component:** SigmaOS-debclean
 - **Description:** debclean-compatible build-artifact cleaner: classifier (debhelper stamps/logs/substvars/files/.deb/.changes/.dsc/.buildinfo/.pc/diff.gz), dry-run plan, root-confined apply
 - **Implementation:** Rust — 3 source file(s), ~706 LOC + 3 shell script(s), ~137 LOC
-- **Language:** rust · **Maturity:** stable
+- **Language:** rust · **Maturity:** Stable
 - **Tests:** `tests/` present · **CI workflows:** 2
 - **Last commit:** chore: sync Cargo.toml description from component manifest (2026-12-22)
-- **Working tree:** clean
+- **Working tree:** 1 uncommitted change(s)
 
 ## Connection status
 
@@ -25,7 +25,7 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 
 ## What's next
 
-- **Declared maturity:** `stable`
+- **Declared maturity:** `Stable`
 - **Next milestone:** Integrate with SigmaOS-dpkg-buildpackage clean hook
 - **Test evidence:** cargo test: 9 unit tests + 4 AAA CLI integration tests green (xclean .orig/.rej/top-level .pc, quilt applied-patches safety guard, --dry-run --json); clippy -D warnings clean; fmt clean; tests/build-deb.sh: dpkg-deb pack + --help
 - Declared next milestone: Integrate with SigmaOS-dpkg-buildpackage clean hook

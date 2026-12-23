@@ -68,7 +68,7 @@ SigmaOS ships two base tracks (Arch pacman / Debian trixie apt). Debian-track ob
 
 ## What's next
 
-- **Declared maturity:** `stable`
+- **Declared maturity:** `Stable`
 - **Next milestone:** Integrate with SigmaOS-dpkg-buildpackage clean hook
 - **Test evidence:** cargo test: 9 unit tests + 4 AAA CLI integration tests green (xclean .orig/.rej/top-level .pc, quilt applied-patches safety guard, --dry-run --json); clippy -D warnings clean; fmt clean; tests/build-deb.sh: dpkg-deb pack + --help
 - Declared next milestone: Integrate with SigmaOS-dpkg-buildpackage clean hook

@@ -17,6 +17,6 @@ provides = ["debclean", "sigmaos-debclean"]
 depends_on = []
 
 [maturity]
-status = "stable"
+status = "Stable"
 test_evidence = "cargo test: 9 unit tests + 4 AAA CLI integration tests green (xclean .orig/.rej/top-level .pc, quilt applied-patches safety guard, --dry-run --json); clippy -D warnings clean; fmt clean; tests/build-deb.sh: dpkg-deb pack + --help"
 next_milestone = "Integrate with SigmaOS-dpkg-buildpackage clean hook"
