@@ -2,6 +2,7 @@
 
 - [Home](Home.md)
 - [debclean_Wiki](debclean_Wiki.md) — SigmaOS-debclean Component Wiki
+- [Development-Plan](Development-Plan.md) — SigmaOS-debclean — Development Plan
 
 ## Fleet
 
