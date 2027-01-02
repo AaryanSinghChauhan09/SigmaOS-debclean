@@ -1,6 +1,6 @@
 ## SigmaOS-debclean
 
-- [Home](Home.md) — SigmaOS-debclean Wiki
+- [Home](Home.md)
 - [debclean_Wiki](debclean_Wiki.md) — SigmaOS-debclean Component Wiki
 
 ## Fleet
